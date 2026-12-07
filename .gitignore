@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.streamlit/secrets.toml
+.env
+venv/
+.venv/
+*.egg-info/
+.DS_Store
+
+# Frontend / desktop build artifacts
+node_modules/
+dist/
+build/
+target/
+desktop/binaries/tawleed-api/*
+!desktop/binaries/tawleed-api/README_AR.md
+desktop/binaries/tawleed-api.staging/
+desktop/binaries/tawleed-api.previous/
+*.msi
+*.exe
+*.dmg
+*.app/

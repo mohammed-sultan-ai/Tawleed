@@ -1,0 +1,13 @@
+[package]
+name = "tawleed-desktop"
+version = "2.0.0"
+description = "Tawleed local desktop application"
+authors = ["Tawleed"]
+edition = "2021"
+rust-version = "1.92"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

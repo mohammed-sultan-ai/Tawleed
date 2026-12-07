@@ -1,0 +1,1445 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tawleed API",
+    "description": "Local-first API for relational synthetic test-data generation and verification.",
+    "version": "2.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIHealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/providers": {
+      "get": {
+        "summary": "Ai Providers",
+        "operationId": "ai_providers_api_v1_ai_providers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIProvidersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/validate": {
+      "post": {
+        "summary": "Validate Ai Provider",
+        "operationId": "validate_ai_provider_api_v1_ai_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIProviderValidationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIValidationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspace/prepare": {
+      "post": {
+        "summary": "Workspace Prepare",
+        "operationId": "workspace_prepare_api_v1_workspace_prepare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response. status=sql_invalid returns an AI SQL diagnostic; status=schema_mismatch returns structural differences after one AI reconciliation retry and does not create an approvable review session; status=source_mismatch blocks a confirmed fundamental description/SQL mismatch; status=source_alignment_unresolved blocks when semantic alignment cannot be established with sufficient confidence. A partial mismatch may proceed to explicit user review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspacePrepareResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspace/select-mode": {
+      "post": {
+        "summary": "Workspace Select Mode",
+        "operationId": "workspace_select_mode_api_v1_workspace_select_mode_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceModeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Workspace Select Mode Api V1 Workspace Select Mode Post"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Review session was not found or has expired."
+          },
+          "409": {
+            "description": "The review fingerprint is stale or the selected mode is invalid."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspace/improve": {
+      "post": {
+        "summary": "Workspace Improve",
+        "operationId": "workspace_improve_api_v1_workspace_improve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceImproveInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceImprovementResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Review session was not found or has expired."
+          },
+          "409": {
+            "description": "The review is incomplete or the improvement path was not selected."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspace/approve": {
+      "post": {
+        "summary": "Workspace Approve",
+        "operationId": "workspace_approve_api_v1_workspace_approve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceApprovalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceApprovalResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Review session was not found or has expired."
+          },
+          "409": {
+            "description": "Review is incomplete or its input fingerprint is stale."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/generate": {
+      "post": {
+        "summary": "Generate",
+        "operationId": "generate_api_v1_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Review session was not found or has expired."
+          },
+          "409": {
+            "description": "A valid approval for the exact reviewed inputs is required."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exports/bundle": {
+      "post": {
+        "summary": "Export Bundle",
+        "operationId": "export_bundle_api_v1_exports_bundle_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "ZIP archive containing schema, generated data and validation reports.",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AIProviderInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "default_model": {
+            "type": "string",
+            "title": "Default Model"
+          },
+          "models": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "default_model",
+          "models"
+        ],
+        "title": "AIProviderInfo"
+      },
+      "AIProviderValidationInput": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "groq",
+              "gemini"
+            ],
+            "title": "Provider",
+            "default": "groq"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "api_key": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Api Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "api_key"
+        ],
+        "title": "AIProviderValidationInput",
+        "description": "Narrow request contract used only to validate a provider connection."
+      },
+      "AIProvidersResponse": {
+        "properties": {
+          "providers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AIProviderInfo"
+            },
+            "type": "object",
+            "title": "Providers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "providers"
+        ],
+        "title": "AIProvidersResponse"
+      },
+      "AIValidationResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "groq",
+              "gemini"
+            ],
+            "title": "Provider"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "provider"
+        ],
+        "title": "AIValidationResponse"
+      },
+      "APIHealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "service": {
+            "type": "string",
+            "const": "Tawleed",
+            "title": "Service",
+            "default": "Tawleed"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "APIHealthResponse"
+      },
+      "ExportInput": {
+        "properties": {
+          "generation_result": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Generation Result"
+          },
+          "validation": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Validation"
+          },
+          "business_rule_issues": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Business Rule Issues"
+          },
+          "ai_analysis": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Analysis"
+          },
+          "ai_metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Metadata"
+          },
+          "compilation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compilation"
+          },
+          "business_rules_available": {
+            "type": "boolean",
+            "title": "Business Rules Available",
+            "default": false
+          },
+          "business_rules_enabled": {
+            "type": "boolean",
+            "title": "Business Rules Enabled",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generation_result",
+          "validation"
+        ],
+        "title": "ExportInput"
+      },
+      "GenerationInput": {
+        "properties": {
+          "ddl": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ddl"
+          },
+          "records_per_table": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Records Per Table",
+            "default": 10
+          },
+          "edge_case_mode": {
+            "type": "boolean",
+            "title": "Edge Case Mode",
+            "default": true
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed",
+            "default": 42
+          },
+          "use_seed": {
+            "type": "boolean",
+            "title": "Use Seed",
+            "default": false
+          },
+          "use_business_rules": {
+            "type": "boolean",
+            "title": "Use Business Rules",
+            "default": true
+          },
+          "business_rules": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Business Rules"
+          },
+          "ai_analysis": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Analysis"
+          },
+          "ai_metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Metadata"
+          },
+          "compilation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compilation"
+          },
+          "review_id": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 16,
+            "title": "Review Id"
+          },
+          "approval_id": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 32,
+            "title": "Approval Id"
+          },
+          "input_fingerprint": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Input Fingerprint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ddl",
+          "review_id",
+          "approval_id",
+          "input_fingerprint"
+        ],
+        "title": "GenerationInput"
+      },
+      "GenerationMetrics": {
+        "properties": {
+          "tables": {
+            "type": "integer",
+            "title": "Tables"
+          },
+          "columns": {
+            "type": "integer",
+            "title": "Columns"
+          },
+          "relationships": {
+            "type": "integer",
+            "title": "Relationships"
+          },
+          "valid_records": {
+            "type": "integer",
+            "title": "Valid Records"
+          },
+          "valid_edge_records": {
+            "type": "integer",
+            "title": "Valid Edge Records"
+          },
+          "invalid_tests": {
+            "type": "integer",
+            "title": "Invalid Tests"
+          },
+          "tested_records": {
+            "type": "integer",
+            "title": "Tested Records"
+          },
+          "expected_failures": {
+            "type": "integer",
+            "title": "Expected Failures"
+          },
+          "unexpected_failures": {
+            "type": "integer",
+            "title": "Unexpected Failures"
+          },
+          "unverified_failures": {
+            "type": "integer",
+            "title": "Unverified Failures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tables",
+          "columns",
+          "relationships",
+          "valid_records",
+          "valid_edge_records",
+          "invalid_tests",
+          "tested_records",
+          "expected_failures",
+          "unexpected_failures",
+          "unverified_failures"
+        ],
+        "title": "GenerationMetrics"
+      },
+      "GenerationResponse": {
+        "properties": {
+          "generation_result": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Generation Result"
+          },
+          "validation": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Validation"
+          },
+          "business_rule_issues": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Business Rule Issues"
+          },
+          "business_rules_available": {
+            "type": "boolean",
+            "title": "Business Rules Available"
+          },
+          "business_rules_enabled": {
+            "type": "boolean",
+            "title": "Business Rules Enabled"
+          },
+          "ai_analysis": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Analysis"
+          },
+          "ai_metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Metadata"
+          },
+          "compilation": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Compilation"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/GenerationMetrics"
+          },
+          "overall_status": {
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "PARTIALLY_VERIFIED",
+              "EXPECTED_FAILURE",
+              "UNEXPECTED_FAILURE",
+              "NOT_VERIFIED"
+            ],
+            "title": "Overall Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "generation_result",
+          "validation",
+          "business_rules_available",
+          "business_rules_enabled",
+          "metrics",
+          "overall_status"
+        ],
+        "title": "GenerationResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WorkspaceApprovalInput": {
+        "properties": {
+          "analysis": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis"
+          },
+          "ddl": {
+            "type": "string",
+            "title": "Ddl",
+            "default": ""
+          },
+          "generation_rules": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Generation Rules"
+          },
+          "review_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "minLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Id"
+          },
+          "input_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 64,
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Fingerprint"
+          },
+          "confirmed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "WorkspaceApprovalInput",
+        "description": "Backward-compatible workspace approval request.\n\nThe original fields remain available for the existing v1 client contract.\nSupplying any review-session field opts into the session-bound approval\nflow, which requires all three fields together."
+      },
+      "WorkspaceApprovalResponse": {
+        "properties": {
+          "approval_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "approved"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Status"
+          },
+          "review_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Id"
+          },
+          "input_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Fingerprint"
+          },
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "ddl": {
+            "type": "string",
+            "title": "Ddl"
+          },
+          "schema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Schema"
+          },
+          "generation_rules": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Generation Rules"
+          },
+          "compilation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compilation"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ddl",
+          "schema"
+        ],
+        "title": "WorkspaceApprovalResponse"
+      },
+      "WorkspaceImproveInput": {
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 16,
+            "title": "Review Id"
+          },
+          "input_fingerprint": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Input Fingerprint"
+          },
+          "api_key": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Api Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "review_id",
+          "input_fingerprint",
+          "api_key"
+        ],
+        "title": "WorkspaceImproveInput",
+        "description": "Ask AI to build a draft SQL version from the accepted suggestions."
+      },
+      "WorkspaceImprovementResponse": {
+        "properties": {
+          "improved_sql": {
+            "type": "string",
+            "title": "Improved Sql"
+          },
+          "summary_ar": {
+            "type": "string",
+            "title": "Summary Ar"
+          },
+          "applied_suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Applied Suggestions"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "support_blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Support Blockers"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          },
+          "original_sql": {
+            "type": "string",
+            "title": "Original Sql"
+          }
+        },
+        "type": "object",
+        "required": [
+          "improved_sql",
+          "summary_ar",
+          "original_sql"
+        ],
+        "title": "WorkspaceImprovementResponse"
+      },
+      "WorkspaceInput": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "ddl": {
+            "type": "string",
+            "title": "Ddl",
+            "default": ""
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "groq",
+              "gemini"
+            ],
+            "title": "Provider",
+            "default": "groq"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "api_key": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Api Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "api_key"
+        ],
+        "title": "WorkspaceInput"
+      },
+      "WorkspaceModeInput": {
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 16,
+            "title": "Review Id"
+          },
+          "input_fingerprint": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Input Fingerprint"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "as_is",
+              "improve"
+            ],
+            "title": "Mode"
+          },
+          "selected_suggestion_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Selected Suggestion Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "review_id",
+          "input_fingerprint",
+          "mode"
+        ],
+        "title": "WorkspaceModeInput",
+        "description": "The user's explicit choice after the initial AI review."
+      },
+      "WorkspacePrepareResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "combined",
+              "ai",
+              "sql"
+            ],
+            "title": "Mode"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schema"
+          },
+          "ddl": {
+            "type": "string",
+            "title": "Ddl",
+            "default": ""
+          },
+          "preview_ddl": {
+            "type": "string",
+            "title": "Preview Ddl",
+            "default": "",
+            "description": "Locally compiled SQL proposed for review before approval; equals the supplied SQL for SQL-backed reviews."
+          },
+          "preview_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Schema",
+            "description": "Schema extracted locally from preview_ddl and displayed in the SQL / JSON review tab."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "sql_invalid",
+              "schema_mismatch",
+              "source_mismatch",
+              "source_alignment_unresolved"
+            ],
+            "title": "Status",
+            "default": "ready"
+          },
+          "diagnostic": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnostic"
+          },
+          "support_blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Support Blockers"
+          },
+          "schema_consistency_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Schema Consistency Issues",
+            "description": "Structural differences between locally parsed SQL and AI analysis, including tables, columns, type families, nullability, primary keys, single-column uniqueness, and foreign keys. A mismatch blocks approval and creates no review session."
+          },
+          "review_attempts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Attempts",
+            "description": "AI review attempts used when reconciling a structural mismatch."
+          },
+          "review_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Id"
+          },
+          "review_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ready_for_approval"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Status"
+          },
+          "input_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Fingerprint"
+          },
+          "workflow_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "as_is",
+                  "improve"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Mode"
+          },
+          "selected_suggestion_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Selected Suggestion Ids"
+          },
+          "source_alignment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceAlignmentAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Alignment",
+            "description": "Semantic comparison of description and SQL when both are supplied."
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "WorkspacePrepareResponse"
+      },
+      "SourceAlignmentAssessment": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_applicable",
+              "aligned",
+              "partial_mismatch",
+              "fundamental_mismatch",
+              "uncertain"
+            ],
+            "title": "Status"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Confidence"
+          },
+          "summary_ar": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Summary Ar"
+          },
+          "description_scope": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Description Scope"
+          },
+          "sql_scope": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sql Scope"
+          },
+          "differences": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Differences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "confidence",
+          "summary_ar",
+          "description_scope",
+          "sql_scope",
+          "differences"
+        ],
+        "title": "SourceAlignmentAssessment"
+      }
+    }
+  }
+}

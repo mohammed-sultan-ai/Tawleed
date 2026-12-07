@@ -1,0 +1,15 @@
+{
+  "name": "tawleed-desktop",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Tawleed Windows desktop application",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File ../scripts/build_desktop_release.ps1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
